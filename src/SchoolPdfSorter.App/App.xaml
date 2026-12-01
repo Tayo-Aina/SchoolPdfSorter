@@ -10,48 +10,94 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
         <!-- ============================== palette ==============================
-             Flat black theme: pure black background, neutral greys, one white
-             accent for primary actions. No gradients, no neon. Status colors
-             are deliberately muted so they read as information, not decoration. -->
-        <SolidColorBrush x:Key="BgBrush" Color="#000000" />
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#0B0B0B" />
-        <SolidColorBrush x:Key="Surface2Brush" Color="#151515" />
-        <SolidColorBrush x:Key="InputBrush" Color="#101010" />
-        <SolidColorBrush x:Key="HoverBrush" Color="#1E1E1E" />
-        <SolidColorBrush x:Key="PressBrush" Color="#282828" />
-        <SolidColorBrush x:Key="LineBrush" Color="#2B2B2B" />
-        <SolidColorBrush x:Key="TextBrush" Color="#EDEDED" />
-        <SolidColorBrush x:Key="MutedBrush" Color="#8A8A8A" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#E6E6E6" />
-        <SolidColorBrush x:Key="AccentPressBrush" Color="#CFCFCF" />
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#333333" />
-        <SolidColorBrush x:Key="SuccessBrush" Color="#7FB08A" />
-        <SolidColorBrush x:Key="WarnBrush" Color="#C6A15B" />
-        <SolidColorBrush x:Key="DangerBrush" Color="#CB7B7B" />
+             Refined dark theme, built on the UI laws and dark-mode research:
 
-        <!-- ============================ shared shapes ==========================
-             Corners are square everywhere except chat bubbles (a touch of
-             rounding keeps them readable as messages) and the tiny checkbox. -->
+             - Halation / WCAG: the base is near-black (#0B0B0C), never pure
+               black, and text is off-white (#E9E9EC), never pure white, so long
+               sessions do not glow at the edges. Every text colour clears 4.5:1
+               against the surface it sits on (muted grey is 7:1).
+             - Gestalt / elevation: surfaces step in clearly defined layers
+               (base -> surface -> card -> hover) so grouping is read by shape
+               and light before any border is noticed.
+             - Von Restorff: white is the single accent. Exactly one control is
+               white at rest (Send), so the primary action always wins the eye.
+             - Status colours carry meaning only: tinted card + coloured label,
+               never decoration. -->
+        <SolidColorBrush x:Key="BgBrush" Color="#0B0B0C" />
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#131315" />
+        <SolidColorBrush x:Key="Surface2Brush" Color="#1A1A1D" />
+        <SolidColorBrush x:Key="InputBrush" Color="#0F0F11" />
+        <SolidColorBrush x:Key="HoverBrush" Color="#26262A" />
+        <SolidColorBrush x:Key="PressBrush" Color="#303036" />
+        <SolidColorBrush x:Key="LineBrush" Color="#2C2C31" />
+        <SolidColorBrush x:Key="LineHoverBrush" Color="#45454E" />
+        <SolidColorBrush x:Key="TextBrush" Color="#E9E9EC" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#9A9AA3" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#EDEDED" />
+        <SolidColorBrush x:Key="AccentPressBrush" Color="#D8D8D8" />
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#333338" />
+        <SolidColorBrush x:Key="SuccessBrush" Color="#8FC49B" />
+        <SolidColorBrush x:Key="WarnBrush" Color="#D9B36C" />
+        <SolidColorBrush x:Key="DangerBrush" Color="#E08C8C" />
+
+        <!-- Status card fills: the role colour mixed down into the near-black
+             base. Visible as a card against #0B0B0C, quiet enough to read as
+             information rather than alarm. -->
+        <SolidColorBrush x:Key="SystemTintBrush" Color="#17171B" />
+        <SolidColorBrush x:Key="SuccessTintBrush" Color="#17241C" />
+        <SolidColorBrush x:Key="WarnTintBrush" Color="#262015" />
+        <SolidColorBrush x:Key="DangerTintBrush" Color="#281B1B" />
+
+        <!-- ============================ focus ring ===========================
+             Visibility of system status (WCAG 2.2 focus appearance): every
+             keyboard-reachable control draws a 2px white ring just outside its
+             bounds. White is always visible on this palette; the negative
+             margin keeps the ring off the control itself, so it stays clear on
+             the white Send button too. -->
+        <Style x:Key="FocusRing" TargetType="{x:Type Control}">
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style TargetType="{x:Type Control}">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="{x:Type Control}">
+                                    <Border Margin="-2"
+                                            Background="Transparent"
+                                            BorderBrush="{StaticResource AccentBrush}"
+                                            BorderThickness="2"
+                                            CornerRadius="8" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ============================== buttons =============================
+             Fitts's law: every control is at least ~36px tall with generous
+             horizontal padding, so targets are easy to hit. One radius (6px)
+             for every control keeps the set recognisable as one family. -->
         <ControlTemplate x:Key="SoftButtonTemplate" TargetType="Button">
             <Border x:Name="Bd"
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="0"
+                    CornerRadius="6"
                     Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}" />
-                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentSoftBrush}" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource LineHoverBrush}" />
                 </Trigger>
                 <Trigger Property="IsPressed" Value="True">
                     <Setter TargetName="Bd" Property="Background" Value="{StaticResource PressBrush}" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.45" />
+                    <Setter Property="Opacity" Value="0.5" />
                 </Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -61,7 +107,7 @@
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="0"
+                    CornerRadius="6"
                     Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
@@ -83,7 +129,7 @@
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="0"
+                    CornerRadius="6"
                     Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
@@ -109,29 +155,36 @@
             <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="MinHeight" Value="36" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Template" Value="{StaticResource SoftButtonTemplate}" />
         </Style>
 
-        <!-- Primary button: white fill, black label. -->
+        <!-- Primary button: white fill, black label. The only white control at
+             rest, so the primary action is unmistakable (Von Restorff). -->
         <Style x:Key="AccentButton" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource AccentBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="#000000" />
+            <Setter Property="Foreground" Value="#0B0B0C" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="MinHeight" Value="36" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Template" Value="{StaticResource AccentButtonTemplate}" />
         </Style>
 
         <Style x:Key="SendButton" TargetType="Button" BasedOn="{StaticResource AccentButton}">
-            <Setter Property="MinWidth" Value="92" />
+            <Setter Property="MinWidth" Value="96" />
         </Style>
 
+        <!-- Quick replies: recognition over recall. The answer is one click
+             away instead of something to remember and type. -->
         <Style x:Key="QuickButton" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
@@ -139,8 +192,10 @@
             <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="13" />
-            <Setter Property="Padding" Value="15,7" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="MinHeight" Value="36" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Template" Value="{StaticResource PillButtonTemplate}" />
         </Style>
 
@@ -150,12 +205,13 @@
                     Background="{TemplateBinding Background}"
                     BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}"
-                    CornerRadius="0">
-                <ContentPresenter Margin="16,7" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    CornerRadius="6">
+                <ContentPresenter Margin="18,8" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource LineHoverBrush}" />
                 </Trigger>
                 <Trigger Property="IsPressed" Value="True">
                     <Setter TargetName="Bd" Property="Background" Value="{StaticResource PressBrush}" />
@@ -163,7 +219,7 @@
                 <Trigger Property="IsChecked" Value="True">
                     <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}" />
                     <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                    <Setter Property="Foreground" Value="#000000" />
+                    <Setter Property="Foreground" Value="#0B0B0C" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Opacity" Value="0.5" />
@@ -179,6 +235,7 @@
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Template" Value="{StaticResource ChipToggleTemplate}" />
         </Style>
 
@@ -189,13 +246,14 @@
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" Background="Transparent">
                             <Border x:Name="Box"
-                                    Width="16" Height="16"
-                                    CornerRadius="2"
+                                    Width="17" Height="17"
+                                    CornerRadius="3"
                                     VerticalAlignment="Center"
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
@@ -204,12 +262,12 @@
                                            Text="&#x2713;"
                                            FontSize="11"
                                            FontWeight="Bold"
-                                           Foreground="#000000"
+                                           Foreground="#0B0B0C"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
                                            Visibility="Collapsed" />
                             </Border>
-                            <ContentPresenter Margin="7,0,0,0" VerticalAlignment="Center" />
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
@@ -240,6 +298,8 @@
             <Setter Property="FontSize" Value="14" />
             <Setter Property="FontFamily" Value="Segoe UI" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+            <!-- The wrapper border is the focus indicator, so no extra ring. -->
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <!-- A pasted course structure can be tens of thousands of characters. -->
             <Setter Property="MaxLength" Value="400000" />
             <!-- Paste can bring line breaks; Enter still sends (Shift+Enter adds a line). -->
@@ -250,120 +310,215 @@
             <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
         </Style>
 
-        <!-- ========================= transcript item =========================== -->
+        <!-- ============================ scrollbars =============================
+             The stock scrollbar is light-grey chrome on a dark app. These keep
+             the same behaviour (track pages up/down, thumb drags) with a quiet
+             dark treatment: invisible track, rounded thumb. -->
+        <Style x:Key="DarkThumb" TargetType="{x:Type Thumb}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Thumb}">
+                        <Border x:Name="ThumbBd"
+                                Background="#3A3A42"
+                                CornerRadius="4"
+                                Margin="3,2" />
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ThumbBd" Property="Background" Value="#55555F" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ThumbBd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Implicit (no key): reaches the scrollbars inside the ListBox and
+             TextBox templates. -->
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Width" Value="12" />
+            <Setter Property="MinWidth" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="{TemplateBinding Background}">
+                            <!-- IsDirectionReversed puts the low values (thumb at
+                                 rest) at the top for a vertical bar. -->
+                            <Track x:Name="PART_Track"
+                                   IsDirectionReversed="True"
+                                   IsEnabled="{TemplateBinding IsEnabled}"
+                                   Orientation="{TemplateBinding Orientation}">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}"
+                                                  Opacity="0"
+                                                  Focusable="False"
+                                                  IsTabStop="False" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}"
+                                                  Opacity="0"
+                                                  Focusable="False"
+                                                  IsTabStop="False" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource DarkThumb}" />
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Orientation" Value="Horizontal">
+                                <Setter Property="Width" Value="Auto" />
+                                <Setter Property="MinWidth" Value="0" />
+                                <Setter Property="Height" Value="12" />
+                                <Setter Property="MinHeight" Value="12" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ========================= transcript item ===========================
+             Reading order left to right: a status badge first (shape, so the
+             role survives colour-blindness), then the text. Bot messages sit
+             left as the app speaking; the user's own words mirror right in the
+             accent colour. Cards use a tinted fill plus a coloured label, so
+             role is carried three ways: position, badge, colour. -->
         <DataTemplate DataType="{x:Type vm:ChatMessage}">
-            <Grid Margin="18,6">
-                <Border MaxWidth="780">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <Setter Property="CornerRadius" Value="4,4,4,0" />
-                            <Setter Property="Padding" Value="14,10" />
-                            <Setter Property="HorizontalAlignment" Value="Left" />
-                            <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
-                            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-                            <Setter Property="BorderThickness" Value="1" />
-                            <Setter Property="Opacity" Value="1" />
-                            <Style.Triggers>
-                                <!-- User messages: white bubble, black text. -->
-                                <DataTrigger Binding="{Binding Role}" Value="User">
-                                    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                                    <Setter Property="CornerRadius" Value="4,4,0,4" />
-                                    <Setter Property="HorizontalAlignment" Value="Right" />
-                                </DataTrigger>
-                                <!-- Status cards: flat, marked by a colored left bar. -->
-                                <DataTrigger Binding="{Binding Role}" Value="System">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
-                                    <Setter Property="BorderThickness" Value="3,1,1,1" />
-                                    <Setter Property="CornerRadius" Value="0" />
-                                    <Setter Property="Padding" Value="12,6" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Role}" Value="Success">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
-                                    <Setter Property="BorderThickness" Value="3,1,1,1" />
-                                    <Setter Property="CornerRadius" Value="0" />
-                                    <Setter Property="Padding" Value="12,6" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Role}" Value="Warning">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource WarnBrush}" />
-                                    <Setter Property="BorderThickness" Value="3,1,1,1" />
-                                    <Setter Property="CornerRadius" Value="0" />
-                                    <Setter Property="Padding" Value="12,6" />
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Role}" Value="Error">
-                                    <Setter Property="Background" Value="Transparent" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
-                                    <Setter Property="BorderThickness" Value="3,1,1,1" />
-                                    <Setter Property="CornerRadius" Value="0" />
-                                    <Setter Property="Padding" Value="12,6" />
-                                </DataTrigger>
-                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                             From="0" To="1"
-                                                             Duration="0:0:0.22" />
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
+            <Grid Margin="20,7">
+                <Border x:Name="Bd"
+                        MaxWidth="720"
+                        Background="{StaticResource Surface2Brush}"
+                        BorderBrush="{StaticResource LineBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10,10,10,2"
+                        Padding="14,11"
+                        HorizontalAlignment="Left">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel>
-                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-                                    <Setter Property="FontSize" Value="14" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Role}" Value="User">
-                                            <Setter Property="Foreground" Value="#000000" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Role}" Value="System">
-                                            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
-                                            <Setter Property="FontSize" Value="13" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Role}" Value="Success">
-                                            <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
-                                            <Setter Property="FontSize" Value="13" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Role}" Value="Warning">
-                                            <Setter Property="Foreground" Value="{StaticResource WarnBrush}" />
-                                            <Setter Property="FontSize" Value="13" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding Role}" Value="Error">
-                                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-                                            <Setter Property="FontSize" Value="13" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <Border x:Name="Badge"
+                                Grid.Column="0"
+                                Width="18"
+                                Height="18"
+                                CornerRadius="9"
+                                Margin="0,2,10,0"
+                                VerticalAlignment="Top"
+                                Visibility="Collapsed">
+                            <TextBlock x:Name="BadgeGlyph"
+                                       Foreground="#0B0B0C"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
 
-                        <ItemsControl ItemsSource="{Binding Replies}"
-                                      Margin="0,11,0,1"
-                                      Visibility="{Binding HasReplies, Converter={StaticResource BoolToVis}}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Content="{Binding Label}"
-                                            Command="{Binding Command}"
-                                            Style="{StaticResource QuickButton}"
-                                            Margin="0,0,8,7" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock x:Name="MsgText"
+                                       Text="{Binding Text}"
+                                       TextWrapping="Wrap"
+                                       FontSize="14"
+                                       LineHeight="20"
+                                       Foreground="{StaticResource TextBrush}" />
+
+                            <ItemsControl ItemsSource="{Binding Replies}"
+                                          Margin="0,12,0,0"
+                                          Visibility="{Binding HasReplies, Converter={StaticResource BoolToVis}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding Label}"
+                                                Command="{Binding Command}"
+                                                Style="{StaticResource QuickButton}"
+                                                Margin="0,0,8,8" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
                 </Border>
             </Grid>
+            <DataTemplate.Triggers>
+                <!-- User: mirrored right, inverted to the accent. -->
+                <DataTrigger Binding="{Binding Role}" Value="User">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentBrush}" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                    <Setter TargetName="Bd" Property="CornerRadius" Value="10,10,2,10" />
+                    <Setter TargetName="Bd" Property="HorizontalAlignment" Value="Right" />
+                    <Setter TargetName="MsgText" Property="Foreground" Value="#0B0B0C" />
+                </DataTrigger>
+
+                <!-- Plain system note: neutral badge, quiet label. -->
+                <DataTrigger Binding="{Binding Role}" Value="System">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource SystemTintBrush}" />
+                    <Setter TargetName="Bd" Property="BorderThickness" Value="0" />
+                    <Setter TargetName="Bd" Property="CornerRadius" Value="6" />
+                    <Setter TargetName="Badge" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource MutedBrush}" />
+                    <Setter TargetName="BadgeGlyph" Property="Text" Value="i" />
+                    <Setter TargetName="MsgText" Property="Foreground" Value="{StaticResource MutedBrush}" />
+                    <Setter TargetName="MsgText" Property="FontSize" Value="13" />
+                    <Setter TargetName="MsgText" Property="LineHeight" Value="18" />
+                </DataTrigger>
+
+                <DataTrigger Binding="{Binding Role}" Value="Success">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource SuccessTintBrush}" />
+                    <Setter TargetName="Bd" Property="BorderThickness" Value="0" />
+                    <Setter TargetName="Bd" Property="CornerRadius" Value="6" />
+                    <Setter TargetName="Badge" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource SuccessBrush}" />
+                    <Setter TargetName="BadgeGlyph" Property="Text" Value="&#x2713;" />
+                    <Setter TargetName="MsgText" Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                    <Setter TargetName="MsgText" Property="FontSize" Value="13" />
+                    <Setter TargetName="MsgText" Property="LineHeight" Value="18" />
+                </DataTrigger>
+
+                <DataTrigger Binding="{Binding Role}" Value="Warning">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource WarnTintBrush}" />
+                    <Setter TargetName="Bd" Property="BorderThickness" Value="0" />
+                    <Setter TargetName="Bd" Property="CornerRadius" Value="6" />
+                    <Setter TargetName="Badge" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource WarnBrush}" />
+                    <Setter TargetName="BadgeGlyph" Property="Text" Value="!" />
+                    <Setter TargetName="MsgText" Property="Foreground" Value="{StaticResource WarnBrush}" />
+                    <Setter TargetName="MsgText" Property="FontSize" Value="13" />
+                    <Setter TargetName="MsgText" Property="LineHeight" Value="18" />
+                </DataTrigger>
+
+                <DataTrigger Binding="{Binding Role}" Value="Error">
+                    <Setter TargetName="Bd" Property="Background" Value="{StaticResource DangerTintBrush}" />
+                    <Setter TargetName="Bd" Property="BorderThickness" Value="0" />
+                    <Setter TargetName="Bd" Property="CornerRadius" Value="6" />
+                    <Setter TargetName="Badge" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Badge" Property="Background" Value="{StaticResource DangerBrush}" />
+                    <Setter TargetName="BadgeGlyph" Property="Text" Value="&#x00D7;" />
+                    <Setter TargetName="MsgText" Property="Foreground" Value="{StaticResource DangerBrush}" />
+                    <Setter TargetName="MsgText" Property="FontSize" Value="13" />
+                    <Setter TargetName="MsgText" Property="LineHeight" Value="18" />
+                </DataTrigger>
+
+                <!-- Doherty / feedback: a new message arrives with a short fade
+                     instead of appearing with a jump. -->
+                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                    <BeginStoryboard>
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                             From="0" To="1"
+                                             Duration="0:0:0.18" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
     </Application.Resources>

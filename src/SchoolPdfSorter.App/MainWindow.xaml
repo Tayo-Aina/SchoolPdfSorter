@@ -11,7 +11,9 @@
         WindowStartupLocation="CenterScreen"
         AllowDrop="True"
         DragOver="OnDragOver"
-        Drop="OnDrop">
+        DragLeave="OnDragLeave"
+        Drop="OnDrop"
+        PreviewMouseMove="OnPreviewMouseMove">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -22,12 +24,15 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- ================================ header ================================ -->
+        <!-- ================================ header ================================
+             Jakob's law: the header keeps the layout every Windows app has -
+             mark and title left, persistent options right. One horizontal
+             margin (20) is shared by every section so the left edge lines up. -->
         <Border Grid.Row="0"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource LineBrush}"
                 BorderThickness="0,0,0,1"
-                Padding="20,13">
+                Padding="20,14">
             <DockPanel LastChildFill="False">
 
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
@@ -40,14 +45,16 @@
                                   Fill="#FFFFFF" StrokeThickness="0" />
                         </Canvas>
                     </Border>
-                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="School PDF Sorter"
-                                   FontSize="16"
+                                   FontSize="17"
                                    FontWeight="SemiBold"
                                    Foreground="{StaticResource TextBrush}" />
+                        <!-- Zeigarnik: "Step 1 of 4" keeps the unfinished task
+                             and how much of it is left in view. -->
                         <TextBlock Text="{Binding StepLabel}"
-                                   FontSize="12"
-                                   Margin="0,2,0,0"
+                                   FontSize="12.5"
+                                   Margin="0,3,0,0"
                                    Foreground="{StaticResource MutedBrush}" />
                     </StackPanel>
                 </StackPanel>
@@ -60,7 +67,7 @@
                                   IsChecked="{Binding ShowSupport}"
                                   Visibility="{Binding HasSupport, Converter={StaticResource BoolToVis}}"
                                   Style="{StaticResource ChipToggle}"
-                                  Margin="0,0,16,0"
+                                  Margin="0,0,12,0"
                                   VerticalAlignment="Center"
                                   ToolTip="Show the support section (thanks for thinking of us)" />
                     <CheckBox Content="Include subfolders"
@@ -79,24 +86,25 @@
              shows nothing here because the panel is bound to ShowSupport, which
              stays false whenever verification fails. -->
         <Border Grid.Row="1"
-                Margin="18,0,18,10"
-                Padding="14,12"
+                Margin="20,0,20,12"
+                Padding="15,13"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource LineBrush}"
                 BorderThickness="1"
-                CornerRadius="0"
+                CornerRadius="6"
                 Visibility="{Binding ShowSupport, Converter={StaticResource BoolToVis}}">
             <StackPanel>
                 <TextBlock Text="Support the devs"
-                           FontSize="13.5"
+                           FontSize="14"
                            FontWeight="SemiBold"
                            Foreground="{StaticResource TextBrush}" />
                 <TextBlock Text="School PDF Sorter is free and stays free. If it saved you some time, you can say thanks to the team Lunara with a small donation."
-                           FontSize="12.5"
-                           Margin="0,5,0,0"
+                           FontSize="13"
+                           Margin="0,6,0,0"
+                           LineHeight="19"
                            TextWrapping="Wrap"
                            Foreground="{StaticResource MutedBrush}" />
-                <ItemsControl ItemsSource="{Binding SupportBanks}" Margin="0,9,0,0">
+                <ItemsControl ItemsSource="{Binding SupportBanks}" Margin="0,10,0,0">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <WrapPanel />
@@ -107,16 +115,16 @@
                             <Border Background="{StaticResource InputBrush}"
                                     BorderBrush="{StaticResource LineBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="0"
-                                    Padding="10,6"
-                                    Margin="0,0,8,0">
+                                    CornerRadius="6"
+                                    Padding="11,7"
+                                    Margin="0,0,8,8">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding Bank}"
-                                               FontSize="12.5"
+                                               FontSize="13"
                                                VerticalAlignment="Center"
                                                Foreground="{StaticResource MutedBrush}" />
                                     <TextBlock Text="{Binding Number}"
-                                               FontSize="12.5"
+                                               FontSize="13"
                                                FontWeight="SemiBold"
                                                Margin="10,0,0,0"
                                                VerticalAlignment="Center"
@@ -125,8 +133,9 @@
                                             Tag="{Binding Number}"
                                             Click="OnCopyAccountNumber"
                                             Style="{StaticResource GhostButton}"
-                                            FontSize="11.5"
-                                            Padding="9,3"
+                                            FontSize="12"
+                                            MinHeight="28"
+                                            Padding="10,4"
                                             Margin="10,0,0,0"
                                             VerticalAlignment="Center"
                                             ToolTip="Copy this account number to the clipboard" />
@@ -138,17 +147,17 @@
                 <Border Background="{StaticResource InputBrush}"
                         BorderBrush="{StaticResource LineBrush}"
                         BorderThickness="1"
-                        CornerRadius="0"
-                        Padding="10,6"
-                        Margin="0,8,0,0"
+                        CornerRadius="6"
+                        Padding="11,7"
+                        Margin="0,0,0,0"
                         Visibility="{Binding HasSupportRepo, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Source code"
-                                   FontSize="12.5"
+                                   FontSize="13"
                                    VerticalAlignment="Center"
                                    Foreground="{StaticResource MutedBrush}" />
                         <TextBlock Text="{Binding SupportRepoUrl, Mode=OneWay}"
-                                   FontSize="12.5"
+                                   FontSize="13"
                                    FontWeight="SemiBold"
                                    Margin="10,0,0,0"
                                    VerticalAlignment="Center"
@@ -157,8 +166,9 @@
                                 Tag="{Binding SupportRepoUrl, Mode=OneWay}"
                                 Click="OnOpenRepository"
                                 Style="{StaticResource GhostButton}"
-                                FontSize="11.5"
-                                Padding="9,3"
+                                FontSize="12"
+                                MinHeight="28"
+                                Padding="10,4"
                                 Margin="10,0,0,0"
                                 VerticalAlignment="Center"
                                 ToolTip="Open the project repository in your browser" />
@@ -168,71 +178,92 @@
         </Border>
 
         <!-- =============================== transcript ============================= -->
-        <ListBox x:Name="ChatList"
-                 Grid.Row="2"
-                 ItemsSource="{Binding Messages}"
-                 Background="Transparent"
-                 BorderThickness="0"
-                 BorderBrush="Transparent"
-                 Padding="0,8"
-                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                 ScrollViewer.CanContentScroll="False"
-                 VirtualizingStackPanel.IsVirtualizing="False"
-                 Focusable="False">
-            <ListBox.ItemContainerStyle>
-                <Style TargetType="ListBoxItem">
-                    <Setter Property="Padding" Value="0" />
-                    <Setter Property="Margin" Value="0" />
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="BorderThickness" Value="0" />
-                    <Setter Property="BorderBrush" Value="Transparent" />
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                    <Setter Property="Focusable" Value="False" />
-                    <Setter Property="IsTabStop" Value="False" />
-                    <Setter Property="Template">
-                        <Setter.Value>
-                            <ControlTemplate TargetType="ListBoxItem">
-                                <ContentPresenter />
-                            </ControlTemplate>
-                        </Setter.Value>
-                    </Setter>
-                </Style>
-            </ListBox.ItemContainerStyle>
-        </ListBox>
+        <Grid Grid.Row="2">
+            <ListBox x:Name="ChatList"
+                     ItemsSource="{Binding Messages}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     BorderBrush="Transparent"
+                     Padding="0,10"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.CanContentScroll="False"
+                     VirtualizingStackPanel.IsVirtualizing="False"
+                     Focusable="False">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="IsTabStop" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
 
-        <!-- ================================ progress ============================= -->
+            <!-- Visibility of system status: while scrolled up during a run,
+                 the newest message keeps arriving out of sight, so a single
+                 control offers the way back instead of yanking the view. -->
+            <Button x:Name="JumpToLatest"
+                    Content="Jump to latest"
+                    Click="OnJumpToLatest"
+                    Style="{StaticResource GhostButton}"
+                    FontSize="12"
+                    Padding="12,7"
+                    MinHeight="0"
+                    Visibility="Collapsed"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,26,14"
+                    ToolTip="Scroll back down to the newest message" />
+        </Grid>
+
+        <!-- ================================= progress ============================= -->
         <Border Grid.Row="3"
-                Margin="18,0,18,10"
-                Padding="14,10"
+                Margin="20,0,20,12"
+                Padding="15,12"
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource LineBrush}"
                 BorderThickness="1"
-                CornerRadius="0"
+                CornerRadius="6"
                 Visibility="{Binding ShowProgress, Converter={StaticResource BoolToVis}}">
             <StackPanel>
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Right"
                                Text="{Binding ProgressText}"
-                               FontSize="12"
+                               FontSize="13"
+                               FontWeight="SemiBold"
                                Margin="14,0,0,0"
                                HorizontalAlignment="Right"
                                VerticalAlignment="Center"
-                               Foreground="{StaticResource MutedBrush}" />
+                               Foreground="{StaticResource TextBrush}" />
                     <TextBlock DockPanel.Dock="Left"
                                Text="{Binding StatusText}"
                                FontSize="13"
                                TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center"
-                               Foreground="{StaticResource TextBrush}" />
+                               Foreground="{StaticResource MutedBrush}" />
                 </DockPanel>
 
-                <Grid Height="6" Margin="0,9,0,0">
+                <!-- Goal-gradient: the fill is the accent, so progress is the
+                     brightest thing on screen while a run is going. -->
+                <Grid Height="6" Margin="0,10,0,0"
+                      AutomationProperties.Name="Run progress">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="{Binding ProgressGridWidth}" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Background="{StaticResource AccentBrush}" CornerRadius="0" />
-                    <Border Grid.Column="1" Background="#1E1E1E" CornerRadius="0" />
+                    <Border Grid.Column="0" Background="{StaticResource AccentBrush}" />
+                    <Border Grid.Column="1" Background="{StaticResource Surface2Brush}" />
                 </Grid>
             </StackPanel>
         </Border>
@@ -242,7 +273,7 @@
                 Background="{StaticResource SurfaceBrush}"
                 BorderBrush="{StaticResource LineBrush}"
                 BorderThickness="0,1,0,0"
-                Padding="18,13,18,15">
+                Padding="20,14,20,16">
             <StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -252,29 +283,43 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
+                    <!-- The border doubles as the focus indicator: 2px already,
+                         so focus swaps the colour without shifting layout. -->
                     <Border Grid.Column="0"
-                            Background="{StaticResource InputBrush}"
-                            BorderBrush="{StaticResource LineBrush}"
-                            BorderThickness="1"
-                            CornerRadius="0"
-                            Padding="1,4">
+                            CornerRadius="6"
+                            BorderThickness="2"
+                            Padding="5,4">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{StaticResource InputBrush}" />
+                                <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
                         <TextBox x:Name="InputBox"
                                  Style="{StaticResource InputStyle}"
                                  Text="{Binding InputText, UpdateSourceTrigger=PropertyChanged}"
-                                 KeyDown="OnInputKeyDown" />
+                                 KeyDown="OnInputKeyDown"
+                                 AutomationProperties.Name="Your answer or a folder path" />
                     </Border>
 
                     <Button Grid.Column="1"
                             Content="Browse..."
                             Command="{Binding BrowseCommand}"
                             Style="{StaticResource GhostButton}"
-                            Margin="10,0,0,0" />
+                            Margin="12,0,0,0"
+                            ToolTip="Pick a folder, or the file that holds your course structure" />
 
                     <Button Grid.Column="2"
                             Content="Send"
                             Command="{Binding SendCommand}"
                             Style="{StaticResource SendButton}"
-                            Margin="10,0,0,0" />
+                            Margin="12,0,0,0"
+                            ToolTip="Send your answer (Enter)" />
 
                     <!-- Always present; lights up whenever a run is in progress. -->
                     <Button Grid.Column="3"
@@ -282,15 +327,36 @@
                             Command="{Binding CancelCommand}"
                             IsEnabled="{Binding CancelEnabled}"
                             Style="{StaticResource GhostButton}"
-                            Margin="10,0,0,0"
+                            Margin="12,0,0,0"
                             ToolTip="Stop the current run (same as /cancel)" />
                 </Grid>
 
-                <TextBlock Margin="2,8,0,0"
-                           FontSize="11.5"
+                <TextBlock Margin="3,9,0,0"
+                           FontSize="12"
                            Foreground="{StaticResource MutedBrush}"
                            Text="Enter sends  |  Shift+Enter adds a line  |  drop a folder or a course-structure file anywhere" />
             </StackPanel>
+        </Border>
+
+        <!-- ============================ drag feedback ============================
+             Direct manipulation: dragging a file over the window now says so,
+             instead of the interface staying silent until something happens. -->
+        <Border x:Name="DropOverlay"
+                Grid.Row="0" Grid.RowSpan="5"
+                Visibility="Collapsed"
+                IsHitTestVisible="False"
+                Background="#F20B0B0C">
+            <Border Margin="18"
+                    BorderBrush="{StaticResource AccentBrush}"
+                    BorderThickness="2"
+                    CornerRadius="10">
+                <TextBlock Text="Drop your folder or file here"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource AccentBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Border>
         </Border>
     </Grid>
 </Window>

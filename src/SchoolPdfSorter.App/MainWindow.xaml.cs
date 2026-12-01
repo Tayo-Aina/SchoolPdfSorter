@@ -133,6 +133,7 @@ public partial class MainWindow : Window
 
         ChatList.UpdateLayout();
         scroller.ScrollToEnd();
+        JumpToLatest.Visibility = Visibility.Collapsed;
     }
 
     private void OnScrollChanged(object sender, ScrollChangedEventArgs e)
@@ -144,7 +145,13 @@ public partial class MainWindow : Window
 
         var distance = scroller.ExtentHeight - scroller.VerticalOffset - scroller.ViewportHeight;
         _pinnedToBottom = distance <= BottomTolerance;
+
+        // Scrolled away from the bottom: offer the way back instead of yanking the view.
+        JumpToLatest.Visibility = _pinnedToBottom ? Visibility.Collapsed : Visibility.Visible;
     }
+
+    /// <summary>"Jump to latest" button under the transcript.</summary>
+    private void OnJumpToLatest(object sender, RoutedEventArgs e) => ScrollToBottom();
 
     private void OnMessagesChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -269,13 +276,45 @@ public partial class MainWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None;
+        var hasFiles = e.Data.GetDataPresent(DataFormats.FileDrop);
+        e.Effects = hasFiles ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
+
+        // Feedback for direct manipulation: show the drop target only for a drag
+        // that this window can actually accept.
+        DropOverlay.Visibility = hasFiles ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// DragLeave also fires when the pointer moves over a child element, so only
+    /// hide the overlay once the cursor has genuinely left the window bounds.
+    /// </summary>
+    private void OnDragLeave(object sender, DragEventArgs e)
+    {
+        var p = e.GetPosition(this);
+
+        if (p.X < 0 || p.Y < 0 || p.X > ActualWidth || p.Y > ActualHeight)
+            DropOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// A drag can end without reaching this window's Drop (dropped elsewhere or
+    /// cancelled with Esc) and no DragLeave fires; the first real mouse move
+    /// after the drag loop ends clears a stuck overlay.
+    /// </summary>
+    private void OnPreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (DropOverlay.Visibility == Visibility.Visible &&
+            Mouse.LeftButton == MouseButtonState.Released)
+        {
+            DropOverlay.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void OnDrop(object sender, DragEventArgs e)
     {
         e.Handled = true;
+        DropOverlay.Visibility = Visibility.Collapsed;
 
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0)
             return;
